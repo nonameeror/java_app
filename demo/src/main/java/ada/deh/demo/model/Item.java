@@ -9,9 +9,12 @@ public class Item extends BaseEntity {
     private int minStok;
     private String satuan;
 
-    // Wajib ada untuk deserialisasi JSON Jackson
+    // Wajib ada untuk deserialisasi JSON Jackson.
+    // Nilai -1 menandai field stok yang tidak dikirim saat pembaruan parsial.
     public Item() {
         super();
+        this.stok = -1;
+        this.minStok = -1;
     }
 
     public Item(String kodeBarang, String namaBarang, String categoryId,

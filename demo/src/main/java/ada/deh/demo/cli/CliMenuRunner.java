@@ -1,9 +1,14 @@
 package ada.deh.demo.cli;
 
+import ada.deh.demo.model.Category;
+import ada.deh.demo.model.Item;
+import ada.deh.demo.service.CategoryService;
+import ada.deh.demo.service.ItemService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Scanner;
 
 @Component
@@ -11,6 +16,13 @@ import java.util.Scanner;
 public class CliMenuRunner implements CommandLineRunner {
 
     private final Scanner scanner = new Scanner(System.in);
+    private final ItemService itemService;
+    private final CategoryService categoryService;
+
+    public CliMenuRunner(ItemService itemService, CategoryService categoryService) {
+        this.itemService = itemService;
+        this.categoryService = categoryService;
+    }
 
     @Override
     public void run(String... args) {
@@ -19,11 +31,11 @@ public class CliMenuRunner implements CommandLineRunner {
         while (running) {
             displayMainMenu();
             System.out.print("Pilih menu [0-9]: ");
-            String input = scanner.nextLine().trim();
+            String input = readLine();
 
             switch (input) {
-                case "1" -> handleMenuPlaceholder("1. Manajemen Master Barang (CRUD)");
-                case "2" -> handleMenuPlaceholder("2. Manajemen Kategori Barang");
+                case "1" -> itemCrudMenu();
+                case "2" -> categoryCrudMenu();
                 case "3" -> handleMenuPlaceholder("3. Manajemen Lokasi Rak (Bin Location)");
                 case "4" -> handleMenuPlaceholder("4. Transaksi Barang Masuk (Inbound)");
                 case "5" -> handleMenuPlaceholder("5. Transaksi Barang Keluar (Outbound)");
@@ -32,10 +44,10 @@ public class CliMenuRunner implements CommandLineRunner {
                 case "8" -> handleMenuPlaceholder("8. Peringatan Stok Habis (Out of Stock Alert)");
                 case "9" -> handleMenuPlaceholder("9. Pencarian Barang (Search)");
                 case "0" -> {
-                    System.out.println("\n=====================================================");
+                    System.out.println("\n===================================================== ");
                     System.out.println("  Terima kasih telah menggunakan sistem inventaris.  ");
                     System.out.println("  Sampai jumpa!                                      ");
-                    System.out.println("=====================================================");
+                    System.out.println("===================================================== ");
                     running = false;
                 }
                 default -> {
@@ -46,10 +58,228 @@ public class CliMenuRunner implements CommandLineRunner {
         }
     }
 
+    private void itemCrudMenu() {
+        boolean back = false;
+        while (!back) {
+            System.out.println("\n===== MANAJEMEN MASTER BARANG =====");
+            System.out.println("1. Tambah Barang");
+            System.out.println("2. Lihat Semua Barang");
+            System.out.println("3. Cari Barang");
+            System.out.println("4. Ubah Barang");
+            System.out.println("5. Hapus Barang");
+            System.out.println("0. Kembali");
+            System.out.print("Pilih: ");
+
+            try {
+                switch (readLine()) {
+                    case "1" -> createItem();
+                    case "2" -> listItems();
+                    case "3" -> findItem();
+                    case "4" -> updateItem();
+                    case "5" -> deleteItem();
+                    case "0" -> back = true;
+                    default -> System.out.println("[!] Pilihan tidak valid.");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("[!] " + e.getMessage());
+            }
+            if (!back) {
+                pause();
+            }
+        }
+    }
+
+    private void createItem() {
+        System.out.print("Kode barang: ");
+        String code = readLine();
+        System.out.print("Nama barang: ");
+        String name = readLine();
+        printCategories();
+        System.out.print("ID kategori (kosongkan jika belum ada): ");
+        String categoryId = readLine();
+        System.out.print("ID rak: ");
+        String rackId = readLine();
+        int stock = readInt("Stok awal: ");
+        int minStock = readInt("Stok minimum: ");
+        System.out.print("Satuan: ");
+        String unit = readLine();
+
+        Item item = new Item(code.trim(), name.trim(), emptyToNull(categoryId), emptyToNull(rackId), stock, minStock, unit.trim());
+        Item saved = itemService.createItem(item);
+        System.out.println("[OK] Barang berhasil ditambahkan. ID: " + saved.getId());
+    }
+
+    private void listItems() {
+        List<Item> items = itemService.findAll();
+        if (items.isEmpty()) {
+            System.out.println("Belum ada data barang.");
+            return;
+        }
+        System.out.println("\nNo | ID | Kode | Nama | Kategori | Rak | Stok | Min | Satuan");
+        int number = 1;
+        for (Item item : items) {
+            System.out.printf("%d | %s | %s | %s | %s | %s | %d | %d | %s%n",
+                    number++, item.getId(), item.getKodeBarang(), item.getNamaBarang(),
+                    valueOrDash(item.getCategoryId()), valueOrDash(item.getRackId()),
+                    item.getStok(), item.getMinStok(), item.getSatuan());
+        }
+    }
+
+    private void findItem() {
+        System.out.print("Masukkan kode atau nama barang: ");
+        String keyword = readLine();
+        List<Item> results = itemService.search(keyword);
+        if (results.isEmpty()) {
+            System.out.println("Barang tidak ditemukan.");
+            return;
+        }
+        results.forEach(item -> System.out.printf("%s | %s | %s | stok=%d | min=%d | kategori=%s | rak=%s%n",
+                item.getId(), item.getKodeBarang(), item.getNamaBarang(), item.getStok(), item.getMinStok(),
+                valueOrDash(item.getCategoryId()), valueOrDash(item.getRackId())));
+    }
+
+    private void updateItem() {
+        System.out.print("ID barang yang diubah: ");
+        String id = readLine();
+        Item existing = itemService.findById(id).orElseThrow(() -> new IllegalArgumentException("Barang tidak ditemukan."));
+        System.out.println("Kosongkan untuk mempertahankan nilai lama.");
+
+        String code = promptOptional("Kode [" + existing.getKodeBarang() + "]: ");
+        String name = promptOptional("Nama [" + existing.getNamaBarang() + "]: ");
+        String categoryId = promptOptional("Kategori [" + valueOrDash(existing.getCategoryId()) + "]: ");
+        String rackId = promptOptional("Rak [" + valueOrDash(existing.getRackId()) + "]: ");
+        String unit = promptOptional("Satuan [" + existing.getSatuan() + "]: ");
+
+        Item update = new Item();
+        update.setStok(existing.getStok());
+        update.setMinStok(existing.getMinStok());
+        if (!code.isBlank()) update.setKodeBarang(code);
+        if (!name.isBlank()) update.setNamaBarang(name);
+        if (!categoryId.isBlank()) update.setCategoryId(categoryId);
+        if (!rackId.isBlank()) update.setRackId(rackId);
+        if (!unit.isBlank()) update.setSatuan(unit);
+
+        System.out.print("Ubah stok? (y/n): ");
+        if (readLine().equalsIgnoreCase("y")) {
+            update.setStok(readInt("Stok baru: "));
+        }
+        System.out.print("Ubah stok minimum? (y/n): ");
+        if (readLine().equalsIgnoreCase("y")) {
+            update.setMinStok(readInt("Stok minimum baru: "));
+        }
+
+        Item saved = itemService.updateItem(id, update);
+        System.out.println("[OK] Barang berhasil diubah. ID: " + saved.getId());
+    }
+
+    private void deleteItem() {
+        System.out.print("ID barang yang dihapus: ");
+        String id = readLine();
+        System.out.print("Yakin hapus barang ini? (y/n): ");
+        if (!readLine().equalsIgnoreCase("y")) {
+            System.out.println("Penghapusan dibatalkan.");
+            return;
+        }
+        if (itemService.deleteItem(id)) {
+            System.out.println("[OK] Barang berhasil dihapus.");
+        } else {
+            System.out.println("[!] Barang tidak ditemukan.");
+        }
+    }
+
+    private void categoryCrudMenu() {
+        boolean back = false;
+        while (!back) {
+            System.out.println("\n===== MANAJEMEN KATEGORI BARANG =====");
+            System.out.println("1. Tambah Kategori");
+            System.out.println("2. Lihat Semua Kategori");
+            System.out.println("3. Ubah Kategori");
+            System.out.println("4. Hapus Kategori");
+            System.out.println("0. Kembali");
+            System.out.print("Pilih: ");
+
+            try {
+                switch (readLine()) {
+                    case "1" -> createCategory();
+                    case "2" -> listCategories();
+                    case "3" -> updateCategory();
+                    case "4" -> deleteCategory();
+                    case "0" -> back = true;
+                    default -> System.out.println("[!] Pilihan tidak valid.");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("[!] " + e.getMessage());
+            }
+            if (!back) {
+                pause();
+            }
+        }
+    }
+
+    private void createCategory() {
+        System.out.print("Nama kategori: ");
+        Category saved = categoryService.create(new Category(readLine()));
+        System.out.println("[OK] Kategori berhasil ditambahkan. ID: " + saved.getId());
+    }
+
+    private void listCategories() {
+        List<Category> categories = categoryService.findAll();
+        if (categories.isEmpty()) {
+            System.out.println("Belum ada kategori.");
+            return;
+        }
+        System.out.println("\nNo | ID | Nama Kategori");
+        int number = 1;
+        for (Category category : categories) {
+            System.out.printf("%d | %s | %s%n", number++, category.getId(), category.getNamaKategori());
+        }
+    }
+
+    private void printCategories() {
+        List<Category> categories = categoryService.findAll();
+        if (!categories.isEmpty()) {
+            System.out.println("Daftar kategori:");
+            categories.forEach(category -> System.out.println("- " + category.getId() + " | " + category.getNamaKategori()));
+        }
+    }
+
+    private void updateCategory() {
+        listCategories();
+        System.out.print("ID kategori yang diubah: ");
+        String id = readLine();
+        Category existing = categoryService.findById(id).orElseThrow(() -> new IllegalArgumentException("Kategori tidak ditemukan."));
+        System.out.print("Nama kategori baru [" + existing.getNamaKategori() + "]: ");
+        String name = readLine();
+        if (name.isBlank()) {
+            name = existing.getNamaKategori();
+        }
+        Category saved = categoryService.update(id, new Category(name));
+        System.out.println("[OK] Kategori berhasil diubah. ID: " + saved.getId());
+    }
+
+    private void deleteCategory() {
+        listCategories();
+        System.out.print("ID kategori yang dihapus: ");
+        String id = readLine();
+        if (!itemService.findByCategoryId(id).isEmpty()) {
+            throw new IllegalStateException("Kategori masih digunakan oleh barang dan tidak dapat dihapus.");
+        }
+        System.out.print("Yakin hapus kategori ini? (y/n): ");
+        if (!readLine().equalsIgnoreCase("y")) {
+            System.out.println("Penghapusan dibatalkan.");
+            return;
+        }
+        if (categoryService.delete(id)) {
+            System.out.println("[OK] Kategori berhasil dihapus.");
+        } else {
+            System.out.println("[!] Kategori tidak ditemukan.");
+        }
+    }
+
     private void displayMainMenu() {
-        System.out.println("\n=====================================================");
+        System.out.println("\n===================================================== ");
         System.out.println("          SISTEM INVENTARIS GUDANG (CLI)             ");
-        System.out.println("=====================================================");
+        System.out.println("===================================================== ");
         System.out.println("--- [ MASTER DATA ] ---");
         System.out.println(" 1. Manajemen Master Barang (CRUD)");
         System.out.println(" 2. Manajemen Kategori Barang");
@@ -66,7 +296,7 @@ public class CliMenuRunner implements CommandLineRunner {
         System.out.println(" 9. Pencarian Barang (Search)");
         System.out.println();
         System.out.println(" 0. Keluar Aplikasi");
-        System.out.println("=====================================================");
+        System.out.println("===================================================== ");
     }
 
     private void handleMenuPlaceholder(String menuTitle) {
@@ -77,11 +307,40 @@ public class CliMenuRunner implements CommandLineRunner {
         pause();
     }
 
-    private void pause() {
-        System.out.print("Tekan [ENTER] untuk kembali ke menu utama...");
-        try {
-            scanner.nextLine();
-        } catch (Exception ignored) {
+    private int readInt(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            try {
+                return Integer.parseInt(readLine());
+            } catch (NumberFormatException e) {
+                System.out.println("[!] Masukkan angka bulat yang valid.");
+            }
         }
+    }
+
+    private String promptOptional(String prompt) {
+        System.out.print(prompt);
+        return readLine();
+    }
+
+    private String readLine() {
+        try {
+            return scanner.nextLine().trim();
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    private String emptyToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private String valueOrDash(String value) {
+        return value == null || value.isBlank() ? "-" : value;
+    }
+
+    private void pause() {
+        System.out.print("Tekan [ENTER] untuk kembali...");
+        scanner.nextLine();
     }
 }
