@@ -18,10 +18,12 @@ public class CliMenuRunner implements CommandLineRunner {
     private final Scanner scanner = new Scanner(System.in);
     private final ItemService itemService;
     private final CategoryService categoryService;
+    private final SearchMenu searchMenu;
 
-    public CliMenuRunner(ItemService itemService, CategoryService categoryService) {
+    public CliMenuRunner(ItemService itemService, CategoryService categoryService, SearchMenu searchMenu) {
         this.itemService = itemService;
         this.categoryService = categoryService;
+        this.searchMenu = searchMenu;
     }
 
     @Override
@@ -42,7 +44,14 @@ public class CliMenuRunner implements CommandLineRunner {
                 case "6" -> handleMenuPlaceholder("6. Penyesuaian Stok (Stock Opname / Adjustment)");
                 case "7" -> handleMenuPlaceholder("7. Peringatan Stok Menipis (Low Stock Alert)");
                 case "8" -> handleMenuPlaceholder("8. Peringatan Stok Habis (Out of Stock Alert)");
-                case "9" -> handleMenuPlaceholder("9. Pencarian Barang (Search)");
+                case "9" -> {
+                    try {
+                        searchMenu.show(scanner);
+                    } catch (RuntimeException e) {
+                        System.out.println("[!] " + e.getMessage());
+                    }
+                    pause();
+                }
                 case "0" -> {
                     System.out.println("\n===================================================== ");
                     System.out.println("  Terima kasih telah menggunakan sistem inventaris.  ");
