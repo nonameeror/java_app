@@ -19,11 +19,14 @@ public class CliMenuRunner implements CommandLineRunner {
     private final ItemService itemService;
     private final CategoryService categoryService;
     private final SearchMenu searchMenu;
+    private final RackMenu rackMenu;
 
-    public CliMenuRunner(ItemService itemService, CategoryService categoryService, SearchMenu searchMenu) {
+    public CliMenuRunner(ItemService itemService, CategoryService categoryService,
+                         SearchMenu searchMenu, RackMenu rackMenu) {
         this.itemService = itemService;
         this.categoryService = categoryService;
         this.searchMenu = searchMenu;
+        this.rackMenu = rackMenu;
     }
 
     @Override
@@ -38,7 +41,7 @@ public class CliMenuRunner implements CommandLineRunner {
             switch (input) {
                 case "1" -> itemCrudMenu();
                 case "2" -> categoryCrudMenu();
-                case "3" -> handleMenuPlaceholder("3. Manajemen Lokasi Rak (Bin Location)");
+                case "3" -> rackMenu.show(scanner);
                 case "4" -> handleMenuPlaceholder("4. Transaksi Barang Masuk (Inbound)");
                 case "5" -> handleMenuPlaceholder("5. Transaksi Barang Keluar (Outbound)");
                 case "6" -> handleMenuPlaceholder("6. Penyesuaian Stok (Stock Opname / Adjustment)");
@@ -106,8 +109,13 @@ public class CliMenuRunner implements CommandLineRunner {
         printCategories();
         System.out.print("ID kategori (kosongkan jika belum ada): ");
         String categoryId = readLine();
-        System.out.print("ID rak: ");
+        rackMenu.lihat();
+        System.out.print("ID rak (kosongkan jika belum ada): ");
         String rackId = readLine();
+        if (!rackId.isBlank() && !rackMenu.adaRak(rackId)) {
+            System.out.println("[!] Rak tidak ditemukan. Tambahkan dulu di menu 3.");
+            return;
+        }
         int stock = readInt("Stok awal: ");
         int minStock = readInt("Stok minimum: ");
         System.out.print("Satuan: ");
