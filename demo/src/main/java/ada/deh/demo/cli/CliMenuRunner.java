@@ -20,13 +20,15 @@ public class CliMenuRunner implements CommandLineRunner {
     private final CategoryService categoryService;
     private final SearchMenu searchMenu;
     private final RackMenu rackMenu;
+    private final InboundMenu inboundMenu;
 
     public CliMenuRunner(ItemService itemService, CategoryService categoryService,
-                         SearchMenu searchMenu, RackMenu rackMenu) {
+                         SearchMenu searchMenu, RackMenu rackMenu, InboundMenu inboundMenu) {
         this.itemService = itemService;
         this.categoryService = categoryService;
         this.searchMenu = searchMenu;
         this.rackMenu = rackMenu;
+        this.inboundMenu = inboundMenu;
     }
 
     @Override
@@ -42,7 +44,7 @@ public class CliMenuRunner implements CommandLineRunner {
                 case "1" -> itemCrudMenu();
                 case "2" -> categoryCrudMenu();
                 case "3" -> rackMenu.show(scanner);
-                case "4" -> handleMenuPlaceholder("4. Transaksi Barang Masuk (Inbound)");
+                case "4" -> inboundMenu.show(scanner);
                 case "5" -> handleMenuPlaceholder("5. Transaksi Barang Keluar (Outbound)");
                 case "6" -> handleMenuPlaceholder("6. Penyesuaian Stok (Stock Opname / Adjustment)");
                 case "7" -> handleMenuPlaceholder("7. Peringatan Stok Menipis (Low Stock Alert)");
