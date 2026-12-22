@@ -1,5 +1,6 @@
 package ada.deh.demo.cli;
 
+import ada.deh.demo.cli.TablePrinter.Alignment;
 import ada.deh.demo.model.Rack;
 import ada.deh.demo.repository.JsonRackRepository;
 import ada.deh.demo.service.ItemService;
@@ -52,9 +53,21 @@ public class RackMenu {
             System.out.println("Belum ada rak.");
             return;
         }
+        TablePrinter table = TablePrinter.of(
+                new String[]{"No", "ID", "Kode Rak", "Keterangan"},
+                new Alignment[]{Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT, Alignment.LEFT}
+        );
+        int no = 1;
         for (Rack rak : daftar) {
-            System.out.println(rak.getId() + " | " + rak.getKodeRak() + " | " + rak.getKeterangan());
+            table.addRow(
+                    no++,
+                    TablePrinter.valueOrDash(rak.getId()),
+                    TablePrinter.valueOrDash(rak.getKodeRak()),
+                    TablePrinter.truncate(TablePrinter.valueOrDash(rak.getKeterangan()), 30)
+            );
         }
+        System.out.println();
+        table.print();
     }
 
     private void tambah(Scanner scanner) {

@@ -1,5 +1,6 @@
 package ada.deh.demo.cli;
 
+import ada.deh.demo.cli.TablePrinter.Alignment;
 import ada.deh.demo.model.Item;
 import ada.deh.demo.service.ItemService;
 import org.springframework.context.annotation.Profile;
@@ -29,10 +30,38 @@ public class SearchMenu {
             return;
         }
 
-        System.out.println("id | kode | nama | stok | min | kategori | rak");
-        results.forEach(item -> System.out.printf("%s | %s | %s | %d | %d | %s | %s%n",
-                item.getId(), item.getKodeBarang(), item.getNamaBarang(), item.getStok(), item.getMinStok(),
-                valueOrDash(item.getCategoryId()), valueOrDash(item.getRackId())));
+        TablePrinter table = TablePrinter.of(
+                new String[]{"No", "ID", "Kode", "Nama", "Kategori", "Rak", "Stok", "Min", "Satuan"},
+                new Alignment[]{
+                        Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT, Alignment.LEFT,
+                        Alignment.LEFT, Alignment.LEFT, Alignment.RIGHT, Alignment.RIGHT, Alignment.LEFT
+                }
+        );
+
+        boolean hasLowStock = false;
+        int no = 1;
+        for (Item item : results) {
+            if (item.getStok() <= item.getMinStok()) {
+                hasLowStock = true;
+            }
+            table.addRow(
+                    no++,
+                    valueOrDash(item.getId()),
+                    valueOrDash(item.getKodeBarang()),
+                    TablePrinter.truncate(valueOrDash(item.getNamaBarang()), TablePrinter.DEFAULT_MAX_NAME_LENGTH),
+                    valueOrDash(item.getCategoryId()),
+                    valueOrDash(item.getRackId()),
+                    TablePrinter.formatStock(item.getStok(), item.getMinStok()),
+                    item.getMinStok(),
+                    valueOrDash(item.getSatuan())
+            );
+        }
+
+        System.out.println();
+        table.print();
+        if (hasLowStock) {
+            System.out.println(TablePrinter.ANSI_RED + "* Stok menipis (Stok <= Min)" + TablePrinter.ANSI_RESET);
+        }
     }
 
     private String valueOrDash(String value) {

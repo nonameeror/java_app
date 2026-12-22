@@ -1,5 +1,6 @@
 package ada.deh.demo.cli;
 
+import ada.deh.demo.cli.TablePrinter.Alignment;
 import ada.deh.demo.model.Category;
 import ada.deh.demo.model.Item;
 import ada.deh.demo.service.CategoryService;
@@ -145,14 +146,7 @@ public class CliMenuRunner implements CommandLineRunner {
             System.out.println("Belum ada data barang.");
             return;
         }
-        System.out.println("\nNo | ID | Kode | Nama | Kategori | Rak | Stok | Min | Satuan");
-        int number = 1;
-        for (Item item : items) {
-            System.out.printf("%d | %s | %s | %s | %s | %s | %d | %d | %s%n",
-                    number++, item.getId(), item.getKodeBarang(), item.getNamaBarang(),
-                    valueOrDash(item.getCategoryId()), valueOrDash(item.getRackId()),
-                    item.getStok(), item.getMinStok(), item.getSatuan());
-        }
+        printItemsTable(items);
     }
 
     private void findItem() {
@@ -163,9 +157,42 @@ public class CliMenuRunner implements CommandLineRunner {
             System.out.println("Barang tidak ditemukan.");
             return;
         }
-        results.forEach(item -> System.out.printf("%s | %s | %s | stok=%d | min=%d | kategori=%s | rak=%s%n",
-                item.getId(), item.getKodeBarang(), item.getNamaBarang(), item.getStok(), item.getMinStok(),
-                valueOrDash(item.getCategoryId()), valueOrDash(item.getRackId())));
+        printItemsTable(results);
+    }
+
+    private void printItemsTable(List<Item> items) {
+        TablePrinter table = TablePrinter.of(
+                new String[]{"No", "ID", "Kode", "Nama", "Kategori", "Rak", "Stok", "Min", "Satuan"},
+                new Alignment[]{
+                        Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT, Alignment.LEFT,
+                        Alignment.LEFT, Alignment.LEFT, Alignment.RIGHT, Alignment.RIGHT, Alignment.LEFT
+                }
+        );
+
+        boolean hasLowStock = false;
+        int number = 1;
+        for (Item item : items) {
+            if (item.getStok() <= item.getMinStok()) {
+                hasLowStock = true;
+            }
+            table.addRow(
+                    number++,
+                    valueOrDash(item.getId()),
+                    valueOrDash(item.getKodeBarang()),
+                    TablePrinter.truncate(valueOrDash(item.getNamaBarang()), TablePrinter.DEFAULT_MAX_NAME_LENGTH),
+                    valueOrDash(item.getCategoryId()),
+                    valueOrDash(item.getRackId()),
+                    TablePrinter.formatStock(item.getStok(), item.getMinStok()),
+                    item.getMinStok(),
+                    valueOrDash(item.getSatuan())
+            );
+        }
+
+        System.out.println();
+        table.print();
+        if (hasLowStock) {
+            System.out.println(TablePrinter.ANSI_RED + "* Stok menipis (Stok <= Min)" + TablePrinter.ANSI_RESET);
+        }
     }
 
     private void updateItem() {
@@ -258,18 +285,39 @@ public class CliMenuRunner implements CommandLineRunner {
             System.out.println("Belum ada kategori.");
             return;
         }
-        System.out.println("\nNo | ID | Nama Kategori");
+        TablePrinter table = TablePrinter.of(
+                new String[]{"No", "ID", "Nama Kategori"},
+                new Alignment[]{Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT}
+        );
         int number = 1;
         for (Category category : categories) {
-            System.out.printf("%d | %s | %s%n", number++, category.getId(), category.getNamaKategori());
+            table.addRow(
+                    number++,
+                    valueOrDash(category.getId()),
+                    TablePrinter.truncate(valueOrDash(category.getNamaKategori()), 30)
+            );
         }
+        System.out.println();
+        table.print();
     }
 
     private void printCategories() {
         List<Category> categories = categoryService.findAll();
         if (!categories.isEmpty()) {
-            System.out.println("Daftar kategori:");
-            categories.forEach(category -> System.out.println("- " + category.getId() + " | " + category.getNamaKategori()));
+            System.out.println("\nDaftar kategori:");
+            TablePrinter table = TablePrinter.of(
+                    new String[]{"No", "ID", "Nama Kategori"},
+                    new Alignment[]{Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT}
+            );
+            int number = 1;
+            for (Category category : categories) {
+                table.addRow(
+                        number++,
+                        valueOrDash(category.getId()),
+                        TablePrinter.truncate(valueOrDash(category.getNamaKategori()), 30)
+                );
+            }
+            table.print();
         }
     }
 
@@ -363,7 +411,7 @@ public class CliMenuRunner implements CommandLineRunner {
     }
 
     private void pause() {
-        System.out.print("Tekan [ENTER] untuk kembali...");
+        System.out.print("\nTekan [ENTER] untuk kembali...");
         scanner.nextLine();
     }
 }

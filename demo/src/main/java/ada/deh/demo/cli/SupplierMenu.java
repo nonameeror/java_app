@@ -1,5 +1,6 @@
 package ada.deh.demo.cli;
 
+import ada.deh.demo.cli.TablePrinter.Alignment;
 import ada.deh.demo.model.Supplier;
 import ada.deh.demo.service.SupplierService;
 import org.springframework.context.annotation.Profile;
@@ -56,17 +57,7 @@ public class SupplierMenu {
             System.out.println("Belum ada data supplier.");
             return;
         }
-        System.out.println("\nNo | ID | Kode | Nama Supplier | Kontak | Alamat");
-        int no = 1;
-        for (Supplier supplier : suppliers) {
-            System.out.printf("%d | %s | %s | %s | %s | %s%n",
-                    no++,
-                    supplier.getId(),
-                    valueOrDash(supplier.getKodeSupplier()),
-                    valueOrDash(supplier.getNamaSupplier()),
-                    valueOrDash(supplier.getKontak()),
-                    valueOrDash(supplier.getAlamat()));
-        }
+        printSupplierTable(suppliers);
     }
 
     private void tambahSupplier(Scanner scanner) {
@@ -91,17 +82,30 @@ public class SupplierMenu {
             System.out.println("Supplier tidak ditemukan.");
             return;
         }
-        System.out.println("\nNo | ID | Kode | Nama Supplier | Kontak | Alamat");
+        printSupplierTable(results);
+    }
+
+    private void printSupplierTable(List<Supplier> suppliers) {
+        TablePrinter table = TablePrinter.of(
+                new String[]{"No", "ID", "Kode", "Nama Supplier", "Kontak", "Alamat"},
+                new Alignment[]{
+                        Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT,
+                        Alignment.LEFT, Alignment.LEFT, Alignment.LEFT
+                }
+        );
         int no = 1;
-        for (Supplier supplier : results) {
-            System.out.printf("%d | %s | %s | %s | %s | %s%n",
+        for (Supplier supplier : suppliers) {
+            table.addRow(
                     no++,
-                    supplier.getId(),
+                    valueOrDash(supplier.getId()),
                     valueOrDash(supplier.getKodeSupplier()),
-                    valueOrDash(supplier.getNamaSupplier()),
+                    TablePrinter.truncate(valueOrDash(supplier.getNamaSupplier()), TablePrinter.DEFAULT_MAX_NAME_LENGTH),
                     valueOrDash(supplier.getKontak()),
-                    valueOrDash(supplier.getAlamat()));
+                    TablePrinter.truncate(valueOrDash(supplier.getAlamat()), 30)
+            );
         }
+        System.out.println();
+        table.print();
     }
 
     private void ubahSupplier(Scanner scanner) {
@@ -166,7 +170,7 @@ public class SupplierMenu {
     }
 
     private void pause(Scanner scanner) {
-        System.out.print("Tekan [ENTER] untuk kembali...");
+        System.out.print("\nTekan [ENTER] untuk kembali...");
         readLine(scanner);
     }
 }

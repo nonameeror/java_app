@@ -1,5 +1,6 @@
 package ada.deh.demo.cli;
 
+import ada.deh.demo.cli.TablePrinter.Alignment;
 import ada.deh.demo.model.Item;
 import ada.deh.demo.model.OutboundTransaction;
 import ada.deh.demo.service.ItemService;
@@ -58,11 +59,26 @@ public class OutboundMenu {
         }
 
         System.out.println("\nDaftar Barang:");
+        TablePrinter itemTable = TablePrinter.of(
+                new String[]{"No", "ID", "Kode", "Nama", "Stok", "Min", "Satuan"},
+                new Alignment[]{
+                        Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT, Alignment.LEFT,
+                        Alignment.RIGHT, Alignment.RIGHT, Alignment.LEFT
+                }
+        );
+        int no = 1;
         for (Item item : items) {
-            System.out.printf("- %s | %s | %s | Stok: %d %s%n",
-                    item.getId(), item.getKodeBarang(), item.getNamaBarang(),
-                    item.getStok(), valueOrDash(item.getSatuan()));
+            itemTable.addRow(
+                    no++,
+                    valueOrDash(item.getId()),
+                    valueOrDash(item.getKodeBarang()),
+                    TablePrinter.truncate(valueOrDash(item.getNamaBarang()), TablePrinter.DEFAULT_MAX_NAME_LENGTH),
+                    TablePrinter.formatStock(item.getStok(), item.getMinStok()),
+                    item.getMinStok(),
+                    valueOrDash(item.getSatuan())
+            );
         }
+        itemTable.print();
 
         System.out.print("ID barang keluar: ");
         String itemId = readLine(scanner);
@@ -94,15 +110,29 @@ public class OutboundMenu {
             System.out.println("Belum ada riwayat transaksi barang keluar.");
             return;
         }
-        System.out.println("\nNo | ID Tx | Waktu | Kode | Nama Barang | Keluar | Stok (Awal->Akhir) | Penerima/Tujuan | Keterangan");
+        TablePrinter table = TablePrinter.of(
+                new String[]{"No", "ID Tx", "Waktu", "Kode", "Nama Barang", "Keluar", "Stok (Awal->Akhir)", "Penerima/Tujuan", "Keterangan"},
+                new Alignment[]{
+                        Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT, Alignment.LEFT, Alignment.LEFT,
+                        Alignment.RIGHT, Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT
+                }
+        );
         int no = 1;
         for (OutboundTransaction tx : list) {
-            System.out.printf("%d | %s | %s | %s | %s | -%d | %d->%d | %s | %s%n",
-                    no++, tx.getId(), valueOrDash(tx.getCreatedAt()),
-                    valueOrDash(tx.getKodeBarang()), valueOrDash(tx.getNamaBarang()),
-                    tx.getJumlah(), tx.getStokSebelum(), tx.getStokSesudah(),
-                    valueOrDash(tx.getPenerima()), valueOrDash(tx.getKeterangan()));
+            table.addRow(
+                    no++,
+                    valueOrDash(tx.getId()),
+                    valueOrDash(tx.getCreatedAt()),
+                    valueOrDash(tx.getKodeBarang()),
+                    TablePrinter.truncate(valueOrDash(tx.getNamaBarang()), TablePrinter.DEFAULT_MAX_NAME_LENGTH),
+                    "-" + tx.getJumlah(),
+                    tx.getStokSebelum() + "->" + tx.getStokSesudah(),
+                    TablePrinter.truncate(valueOrDash(tx.getPenerima()), TablePrinter.DEFAULT_MAX_NAME_LENGTH),
+                    TablePrinter.truncate(valueOrDash(tx.getKeterangan()), TablePrinter.DEFAULT_MAX_NAME_LENGTH)
+            );
         }
+        System.out.println();
+        table.print();
     }
 
     private int readPositiveInt(Scanner scanner, String prompt) {
@@ -135,7 +165,7 @@ public class OutboundMenu {
     }
 
     private void pause(Scanner scanner) {
-        System.out.print("Tekan [ENTER] untuk kembali...");
+        System.out.print("\nTekan [ENTER] untuk kembali...");
         readLine(scanner);
     }
 }

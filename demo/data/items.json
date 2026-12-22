@@ -1,1 +1,12 @@
-[ ]
+[ {
+  "id" : "21B3B63A",
+  "createdAt" : "2026-12-23T07:12:39.547532800",
+  "updatedAt" : "2026-12-23T07:12:39.547532800",
+  "kodeBarang" : "2",
+  "namaBarang" : "batu",
+  "categoryId" : null,
+  "rackId" : null,
+  "stok" : 20,
+  "minStok" : 23,
+  "satuan" : ""
+} ]
