@@ -2,12 +2,15 @@ package ada.deh.demo.cli;
 
 import ada.deh.demo.model.InboundTransaction;
 import ada.deh.demo.model.Item;
+import ada.deh.demo.model.Supplier;
 import ada.deh.demo.service.InboundTransactionService;
 import ada.deh.demo.service.ItemService;
+import ada.deh.demo.service.SupplierService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 @Component
@@ -16,10 +19,14 @@ public class InboundMenu {
 
     private final InboundTransactionService inboundTransactionService;
     private final ItemService itemService;
+    private final SupplierService supplierService;
 
-    public InboundMenu(InboundTransactionService inboundTransactionService, ItemService itemService) {
+    public InboundMenu(InboundTransactionService inboundTransactionService,
+                       ItemService itemService,
+                       SupplierService supplierService) {
         this.inboundTransactionService = inboundTransactionService;
         this.itemService = itemService;
+        this.supplierService = supplierService;
     }
 
     public void show(Scanner scanner) {
@@ -67,8 +74,7 @@ public class InboundMenu {
         System.out.print("ID barang masuk: ");
         String itemId = readLine(scanner);
         int jumlah = readPositiveInt(scanner, "Jumlah barang masuk: ");
-        System.out.print("Supplier (opsional): ");
-        String supplier = readLine(scanner);
+        String supplier = pilihSupplier(scanner);
         System.out.print("Keterangan (opsional): ");
         String keterangan = readLine(scanner);
 
@@ -76,6 +82,36 @@ public class InboundMenu {
         System.out.printf("[OK] Transaksi masuk berhasil dicatat. ID: %s | %s (%s) | +%d | Stok: %d -> %d%n",
                 saved.getId(), saved.getKodeBarang(), saved.getNamaBarang(),
                 saved.getJumlah(), saved.getStokSebelum(), saved.getStokSesudah());
+    }
+
+    private String pilihSupplier(Scanner scanner) {
+        List<Supplier> suppliers = supplierService.findAll();
+        if (!suppliers.isEmpty()) {
+            System.out.println("\nDaftar Supplier:");
+            for (Supplier supplier : suppliers) {
+                System.out.printf("- %s | %s | %s | %s%n",
+                        supplier.getId(),
+                        valueOrDash(supplier.getKodeSupplier()),
+                        valueOrDash(supplier.getNamaSupplier()),
+                        valueOrDash(supplier.getKontak()));
+            }
+            System.out.print("ID/Kode/Nama supplier (opsional): ");
+        } else {
+            System.out.print("Supplier (opsional): ");
+        }
+
+        String input = readLine(scanner);
+        if (input.isBlank()) {
+            return "";
+        }
+
+        Optional<Supplier> selected = supplierService.findById(input)
+                .or(() -> supplierService.findByCode(input));
+        if (selected.isPresent()) {
+            Supplier supplier = selected.get();
+            return supplier.getKodeSupplier() + " - " + supplier.getNamaSupplier();
+        }
+        return input;
     }
 
     private void lihatSemuaRiwayat() {

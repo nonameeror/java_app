@@ -20,19 +20,21 @@ public class CliMenuRunner implements CommandLineRunner {
     private final CategoryService categoryService;
     private final SearchMenu searchMenu;
     private final RackMenu rackMenu;
+    private final SupplierMenu supplierMenu;
     private final InboundMenu inboundMenu;
     private final OutboundMenu outboundMenu;
     private final StockAdjustmentMenu stockAdjustmentMenu;
     private final StockAlertMenu stockAlertMenu;
 
     public CliMenuRunner(ItemService itemService, CategoryService categoryService,
-                         SearchMenu searchMenu, RackMenu rackMenu, InboundMenu inboundMenu,
-                         OutboundMenu outboundMenu, StockAdjustmentMenu stockAdjustmentMenu,
-                         StockAlertMenu stockAlertMenu) {
+                         SearchMenu searchMenu, RackMenu rackMenu, SupplierMenu supplierMenu,
+                         InboundMenu inboundMenu, OutboundMenu outboundMenu,
+                         StockAdjustmentMenu stockAdjustmentMenu, StockAlertMenu stockAlertMenu) {
         this.itemService = itemService;
         this.categoryService = categoryService;
         this.searchMenu = searchMenu;
         this.rackMenu = rackMenu;
+        this.supplierMenu = supplierMenu;
         this.inboundMenu = inboundMenu;
         this.outboundMenu = outboundMenu;
         this.stockAdjustmentMenu = stockAdjustmentMenu;
@@ -45,19 +47,20 @@ public class CliMenuRunner implements CommandLineRunner {
 
         while (running) {
             displayMainMenu();
-            System.out.print("Pilih menu [0-9]: ");
+            System.out.print("Pilih menu [0-10]: ");
             String input = readLine();
 
             switch (input) {
                 case "1" -> itemCrudMenu();
                 case "2" -> categoryCrudMenu();
                 case "3" -> rackMenu.show(scanner);
-                case "4" -> inboundMenu.show(scanner);
-                case "5" -> outboundMenu.show(scanner);
-                case "6" -> stockAdjustmentMenu.show(scanner);
-                case "7" -> stockAlertMenu.showLowStockAlert(scanner);
-                case "8" -> stockAlertMenu.showOutOfStockAlert(scanner);
-                case "9" -> {
+                case "4" -> supplierMenu.show(scanner);
+                case "5" -> inboundMenu.show(scanner);
+                case "6" -> outboundMenu.show(scanner);
+                case "7" -> stockAdjustmentMenu.show(scanner);
+                case "8" -> stockAlertMenu.showLowStockAlert(scanner);
+                case "9" -> stockAlertMenu.showOutOfStockAlert(scanner);
+                case "10" -> {
                     try {
                         searchMenu.show(scanner);
                     } catch (RuntimeException e) {
@@ -73,7 +76,7 @@ public class CliMenuRunner implements CommandLineRunner {
                     running = false;
                 }
                 default -> {
-                    System.out.println("\n[!] Pilihan tidak valid. Silakan masukkan angka 0 - 9.");
+                    System.out.println("\n[!] Pilihan tidak valid. Silakan masukkan angka 0 - 10.");
                     pause();
                 }
             }
@@ -311,16 +314,17 @@ public class CliMenuRunner implements CommandLineRunner {
         System.out.println(" 1. Manajemen Master Barang (CRUD)");
         System.out.println(" 2. Manajemen Kategori Barang");
         System.out.println(" 3. Manajemen Lokasi Rak (Bin Location)");
+        System.out.println(" 4. Manajemen Master Supplier (CRUD)");
         System.out.println();
         System.out.println("--- [ TRANSAKSI & STOK ] ---");
-        System.out.println(" 4. Transaksi Barang Masuk (Inbound)");
-        System.out.println(" 5. Transaksi Barang Keluar (Outbound)");
-        System.out.println(" 6. Penyesuaian Stok (Stock Opname / Adjustment)");
+        System.out.println(" 5. Transaksi Barang Masuk (Inbound)");
+        System.out.println(" 6. Transaksi Barang Keluar (Outbound)");
+        System.out.println(" 7. Penyesuaian Stok (Stock Opname / Adjustment)");
         System.out.println();
         System.out.println("--- [ MONITORING & PENCARIAN ] ---");
-        System.out.println(" 7. Peringatan Stok Menipis (Low Stock Alert)");
-        System.out.println(" 8. Peringatan Stok Habis (Out of Stock Alert)");
-        System.out.println(" 9. Pencarian Barang (Search)");
+        System.out.println(" 8. Peringatan Stok Menipis (Low Stock Alert)");
+        System.out.println(" 9. Peringatan Stok Habis (Out of Stock Alert)");
+        System.out.println("10. Pencarian Barang (Search)");
         System.out.println();
         System.out.println(" 0. Keluar Aplikasi");
         System.out.println("===================================================== ");
