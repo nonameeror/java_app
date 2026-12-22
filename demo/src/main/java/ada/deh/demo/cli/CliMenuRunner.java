@@ -22,16 +22,21 @@ public class CliMenuRunner implements CommandLineRunner {
     private final RackMenu rackMenu;
     private final InboundMenu inboundMenu;
     private final OutboundMenu outboundMenu;
+    private final StockAdjustmentMenu stockAdjustmentMenu;
+    private final StockAlertMenu stockAlertMenu;
 
     public CliMenuRunner(ItemService itemService, CategoryService categoryService,
                          SearchMenu searchMenu, RackMenu rackMenu, InboundMenu inboundMenu,
-                         OutboundMenu outboundMenu) {
+                         OutboundMenu outboundMenu, StockAdjustmentMenu stockAdjustmentMenu,
+                         StockAlertMenu stockAlertMenu) {
         this.itemService = itemService;
         this.categoryService = categoryService;
         this.searchMenu = searchMenu;
         this.rackMenu = rackMenu;
         this.inboundMenu = inboundMenu;
         this.outboundMenu = outboundMenu;
+        this.stockAdjustmentMenu = stockAdjustmentMenu;
+        this.stockAlertMenu = stockAlertMenu;
     }
 
     @Override
@@ -49,9 +54,9 @@ public class CliMenuRunner implements CommandLineRunner {
                 case "3" -> rackMenu.show(scanner);
                 case "4" -> inboundMenu.show(scanner);
                 case "5" -> outboundMenu.show(scanner);
-                case "6" -> handleMenuPlaceholder("6. Penyesuaian Stok (Stock Opname / Adjustment)");
-                case "7" -> handleMenuPlaceholder("7. Peringatan Stok Menipis (Low Stock Alert)");
-                case "8" -> handleMenuPlaceholder("8. Peringatan Stok Habis (Out of Stock Alert)");
+                case "6" -> stockAdjustmentMenu.show(scanner);
+                case "7" -> stockAlertMenu.showLowStockAlert(scanner);
+                case "8" -> stockAlertMenu.showOutOfStockAlert(scanner);
                 case "9" -> {
                     try {
                         searchMenu.show(scanner);
@@ -319,14 +324,6 @@ public class CliMenuRunner implements CommandLineRunner {
         System.out.println();
         System.out.println(" 0. Keluar Aplikasi");
         System.out.println("===================================================== ");
-    }
-
-    private void handleMenuPlaceholder(String menuTitle) {
-        System.out.println("\n-----------------------------------------------------");
-        System.out.println(">>> [MENU DIPILIH] " + menuTitle);
-        System.out.println("Status: Menu berhasil dipilih (Menunggu implementasi aksi).");
-        System.out.println("-----------------------------------------------------");
-        pause();
     }
 
     private int readInt(String prompt) {
