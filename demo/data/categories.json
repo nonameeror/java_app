@@ -1,11 +1,62 @@
-[ {
-  "id" : "C480D246",
-  "createdAt" : "2026-12-23T07:56:58.022561300",
-  "updatedAt" : "2026-12-23T07:56:58.022561300",
-  "namaKategori" : "bawang"
-}, {
-  "id" : "47C30709",
-  "createdAt" : "2026-12-23T07:57:15.926639700",
-  "updatedAt" : "2026-12-23T07:57:15.926639700",
-  "namaKategori" : "1"
-} ]
+[
+    {
+        "id":  "CAT00001",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Elektronik & Komputer"
+    },
+    {
+        "id":  "CAT00002",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Alat Tulis Kantor"
+    },
+    {
+        "id":  "CAT00003",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Peralatan Gudang & Logistik"
+    },
+    {
+        "id":  "CAT00004",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Perkakas & Teknik"
+    },
+    {
+        "id":  "CAT00005",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Bahan Kemasan & Packing"
+    },
+    {
+        "id":  "CAT00006",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Perlengkapan Kebersihan"
+    },
+    {
+        "id":  "CAT00007",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Keselamatan Kerja (K3)"
+    },
+    {
+        "id":  "CAT00008",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Pantry & Konsumsi Kantor"
+    },
+    {
+        "id":  "CAT00009",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Furnitur & Perlengkapan Kantor"
+    },
+    {
+        "id":  "CAT00010",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "namaKategori":  "Kelistrikan & Suku Cadang"
+    }
+]

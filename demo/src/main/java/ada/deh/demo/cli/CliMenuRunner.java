@@ -62,12 +62,15 @@ public class CliMenuRunner implements CommandLineRunner {
                 case "8" -> stockAlertMenu.showLowStockAlert(scanner);
                 case "9" -> stockAlertMenu.showOutOfStockAlert(scanner);
                 case "10" -> {
+                    boolean navigatedPagination = false;
                     try {
-                        searchMenu.show(scanner);
+                        navigatedPagination = searchMenu.show(scanner);
                     } catch (RuntimeException e) {
                         System.out.println("[!] " + e.getMessage());
                     }
-                    pause();
+                    if (!navigatedPagination) {
+                        pause();
+                    }
                 }
                 case "0" -> {
                     System.out.println("\n===================================================== ");
@@ -96,11 +99,12 @@ public class CliMenuRunner implements CommandLineRunner {
             System.out.println("0. Kembali");
             System.out.print("Pilih: ");
 
+            boolean navigatedPagination = false;
             try {
                 switch (readLine()) {
                     case "1" -> createItem();
-                    case "2" -> listItems();
-                    case "3" -> findItem();
+                    case "2" -> navigatedPagination = listItems();
+                    case "3" -> navigatedPagination = findItem();
                     case "4" -> updateItem();
                     case "5" -> deleteItem();
                     case "0" -> back = true;
@@ -109,7 +113,7 @@ public class CliMenuRunner implements CommandLineRunner {
             } catch (RuntimeException e) {
                 System.out.println("[!] " + e.getMessage());
             }
-            if (!back) {
+            if (!back && !navigatedPagination) {
                 pause();
             }
         }
@@ -140,27 +144,30 @@ public class CliMenuRunner implements CommandLineRunner {
         System.out.println("[OK] Barang berhasil ditambahkan. ID: " + saved.getId());
     }
 
-    private void listItems() {
+    private boolean listItems() {
         List<Item> items = itemService.findAll();
-        if (items.isEmpty()) {
-            System.out.println("Belum ada data barang.");
-            return;
-        }
-        printItemsTable(items);
+        return paginateItems(items, "Belum ada data barang.");
     }
 
-    private void findItem() {
+    private boolean findItem() {
         System.out.print("Masukkan kode atau nama barang: ");
         String keyword = readLine();
         List<Item> results = itemService.search(keyword);
-        if (results.isEmpty()) {
-            System.out.println("Barang tidak ditemukan.");
-            return;
-        }
-        printItemsTable(results);
+        return paginateItems(results, "Barang tidak ditemukan.");
     }
 
-    private void printItemsTable(List<Item> items) {
+    private boolean paginateItems(List<Item> items, String emptyMessage) {
+        return CliPaginator.paginate(
+                items,
+                CliPaginator.PAGE_SIZE,
+                "barang",
+                emptyMessage,
+                scanner,
+                page -> printItemsTable(page.items(), page.startItemNumber())
+        );
+    }
+
+    private void printItemsTable(List<Item> items, int startNumber) {
         TablePrinter table = TablePrinter.of(
                 new String[]{"No", "ID", "Kode", "Nama", "Kategori", "Rak", "Stok", "Min", "Satuan"},
                 new Alignment[]{
@@ -170,7 +177,7 @@ public class CliMenuRunner implements CommandLineRunner {
         );
 
         boolean hasLowStock = false;
-        int number = 1;
+        int number = startNumber;
         for (Item item : items) {
             if (item.getStok() <= item.getMinStok()) {
                 hasLowStock = true;

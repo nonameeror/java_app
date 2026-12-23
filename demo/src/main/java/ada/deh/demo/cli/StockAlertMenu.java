@@ -36,12 +36,24 @@ public class StockAlertMenu {
         System.out.println("\n===== " + rule.getJudul() + " =====");
         List<Item> items = stockAlertService.cekPeringatan(rule);
 
-        if (items.isEmpty()) {
-            System.out.println("Tidak ada barang dengan status " + rule.getStatusLabel() + ".");
-            pause(scanner);
-            return;
-        }
+        boolean navigatedPagination = CliPaginator.paginate(
+                items,
+                CliPaginator.PAGE_SIZE,
+                "barang",
+                "Tidak ada barang dengan status " + rule.getStatusLabel() + ".",
+                scanner,
+                page -> {
+                    printAlertTable(page.items(), page.startItemNumber(), rule);
+                    System.out.println("Total barang terdeteksi (" + rule.getStatusLabel() + "): " + page.totalItems());
+                }
+        );
 
+        if (!navigatedPagination) {
+            pause(scanner);
+        }
+    }
+
+    private void printAlertTable(List<Item> items, int startNumber, StockAlertRule rule) {
         TablePrinter table = TablePrinter.of(
                 new String[]{"No", "ID", "Kode", "Nama Barang", "Stok", "Min", "Kekurangan", "Satuan", "Status"},
                 new Alignment[]{
@@ -49,7 +61,7 @@ public class StockAlertMenu {
                         Alignment.RIGHT, Alignment.RIGHT, Alignment.RIGHT, Alignment.LEFT, Alignment.LEFT
                 }
         );
-        int no = 1;
+        int no = startNumber;
         for (Item item : items) {
             int kekurangan = Math.max(0, item.getMinStok() - item.getStok());
             table.addRow(
@@ -66,8 +78,6 @@ public class StockAlertMenu {
         }
         System.out.println();
         table.print();
-        System.out.println("Total barang terdeteksi (" + rule.getStatusLabel() + "): " + items.size());
-        pause(scanner);
     }
 
     private String valueOrDash(String value) {

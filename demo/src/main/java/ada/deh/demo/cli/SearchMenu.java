@@ -19,17 +19,23 @@ public class SearchMenu {
         this.itemService = itemService;
     }
 
-    public void show(Scanner scanner) {
+    public boolean show(Scanner scanner) {
         System.out.println("\n===== PENCARIAN BARANG =====");
         System.out.print("Masukkan kata kunci (kode atau nama barang): ");
         String keyword = scanner.nextLine().trim();
         List<Item> results = itemService.search(keyword);
 
-        if (results.isEmpty()) {
-            System.out.println("Barang tidak ditemukan.");
-            return;
-        }
+        return CliPaginator.paginate(
+                results,
+                CliPaginator.PAGE_SIZE,
+                "barang",
+                "Barang tidak ditemukan.",
+                scanner,
+                page -> printItemsTable(page.items(), page.startItemNumber())
+        );
+    }
 
+    private void printItemsTable(List<Item> items, int startNumber) {
         TablePrinter table = TablePrinter.of(
                 new String[]{"No", "ID", "Kode", "Nama", "Kategori", "Rak", "Stok", "Min", "Satuan"},
                 new Alignment[]{
@@ -39,8 +45,8 @@ public class SearchMenu {
         );
 
         boolean hasLowStock = false;
-        int no = 1;
-        for (Item item : results) {
+        int no = startNumber;
+        for (Item item : items) {
             if (item.getStok() <= item.getMinStok()) {
                 hasLowStock = true;
             }

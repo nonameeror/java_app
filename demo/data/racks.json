@@ -1,1 +1,107 @@
-[ ]
+[
+    {
+        "id":  "RAK00001",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "A-01",
+        "keterangan":  "Zona A - Perangkat Komputer & Aksesoris"
+    },
+    {
+        "id":  "RAK00002",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "A-02",
+        "keterangan":  "Zona A - Jaringan & Penyimpanan Data"
+    },
+    {
+        "id":  "RAK00003",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "A-03",
+        "keterangan":  "Zona A - Kelistrikan & Suku Cadang"
+    },
+    {
+        "id":  "RAK00004",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "B-01",
+        "keterangan":  "Zona B - Alat Tulis & Kertas"
+    },
+    {
+        "id":  "RAK00005",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "B-02",
+        "keterangan":  "Zona B - Arsip & Administrasi"
+    },
+    {
+        "id":  "RAK00006",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "B-03",
+        "keterangan":  "Zona B - Furnitur & Perlengkapan Ruang"
+    },
+    {
+        "id":  "RAK00007",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "C-01",
+        "keterangan":  "Zona C - Alat Angkut & Material Handling"
+    },
+    {
+        "id":  "RAK00008",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "C-02",
+        "keterangan":  "Zona C - Perkakas Tangan"
+    },
+    {
+        "id":  "RAK00009",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "C-03",
+        "keterangan":  "Zona C - Perkakas Listrik & Ukur"
+    },
+    {
+        "id":  "RAK00010",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "D-01",
+        "keterangan":  "Zona D - Kardus & Box Packing"
+    },
+    {
+        "id":  "RAK00011",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "D-02",
+        "keterangan":  "Zona D - Lakban, Plastik & Label"
+    },
+    {
+        "id":  "RAK00012",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "D-03",
+        "keterangan":  "Zona D - APD & Keselamatan Kerja"
+    },
+    {
+        "id":  "RAK00013",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "E-01",
+        "keterangan":  "Zona E - Cairan & Alat Kebersihan"
+    },
+    {
+        "id":  "RAK00014",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "E-02",
+        "keterangan":  "Zona E - Sanitasi & Tisu"
+    },
+    {
+        "id":  "RAK00015",
+        "createdAt":  "2026-12-23T13:45:00",
+        "updatedAt":  "2026-12-23T13:45:00",
+        "kodeRak":  "E-03",
+        "keterangan":  "Zona E - Pantry & Konsumsi"
+    }
+]
